@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>درزی بک — Digital Tailor Measurement Book</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1324;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #0f766e;
+      --primary-bright: #14b8a6;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --border: #334155;
+      --wa: #16a34a;
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --card-2: #f8fafc;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #cbd5e1;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #115e59 55%, #134e4a);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 18px rgba(0,0,0,.22);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 1.22rem; }
+    header small { opacity: .92; display: block; font-size: .78rem; word-break: break-word; }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .75rem;
+      background: rgba(0,0,0,.25);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: .9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: .15s ease;
+    }
+    button:active { transform: scale(.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: .82rem; }
+    .btn-active { outline: 2px solid var(--primary-bright); font-weight: 700; }
+
+    .dots-btn {
+      background: rgba(255,255,255,.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.4);
+      width: 44px;
+      height: 42px;
+      flex-shrink: 0;
+      font-size: 1.4rem;
+      padding: 0;
+    }
+    .dropdown {
+      max-height: calc(100vh - 80px); overflow-y: auto;
+      display: none;
+      position: fixed;
+      left: 12px;
+      top: 68px;
+      width: min(285px, calc(100vw - 24px));
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 16px 38px rgba(0,0,0,.4);
+      padding: 6px;
+      z-index: 90;
+    }
+    .dropdown.open { display: block; }
+    .dropdown button {
+      width: 100%;
+      justify-content: flex-start;
+      background: transparent;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: right;
+    }
+    .dropdown button:hover { background: rgba(20,184,166,.16); }
+    .dropdown hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+    .dropdown .danger-item { color: #f87171; }
+
+    .auth-wrap { min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .auth-card { width: 100%; max-width: 430px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .auth-msg { margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: .86rem; display: none; }
+    .auth-msg.err { display: block; background: rgba(220,38,38,.16); color: #fca5a5; border: 1px solid rgba(220,38,38,.4); }
+
+    .container { max-width: 1120px; margin: 16px auto; padding: 0 12px 48px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+    .stat-card .label { font-size: .82rem; color: var(--muted); }
+    .stat-card .val { font-size: 1.32rem; font-weight: 700; color: var(--primary-bright); }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .list-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .list-filters select { max-width: 190px; }
+
+    .customer-list { display: flex; flex-direction: column; gap: 12px; }
+    .customer-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--card-2);
+    }
+    .customer-item.due-today { border-right: 5px solid var(--accent); }
+    .customer-item.overdue { border-right: 5px solid var(--danger); }
+    .item-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge { font-size: .78rem; padding: 2px 9px; border-radius: 999px; background: rgba(148,163,184,.2); color: var(--text); }
+    .badge-type { background: rgba(20,184,166,.22); color: #5eead4; font-weight: 700; }
+    .badge-warn { background: rgba(217,119,6,.25); color: #fcd34d; }
+    .badge-danger { background: rgba(220,38,38,.25); color: #fca5a5; }
+    .badge-ok { background: rgba(22,163,74,.25); color: #86efac; }
+
+    .meas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .meas-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: .83rem;
+    }
+    .meas-tile .k { color: var(--muted); }
+    .meas-tile .v { font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+
+    .finance-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: .9rem;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      margin-top: 8px;
+    }
+    .due-text { color: #f87171; }
+    .paid-text { color: #4ade80; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+    .section-title { font-size: .9rem; font-weight: 700; color: var(--primary-bright); margin: 12px 0 8px; padding-bottom: 4px; border-bottom: 1px dashed var(--border); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .combo-field { border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: var(--card-2); }
+    .combo-field > label { font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .combo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    label { display: block; font-size: .84rem; color: var(--muted); margin-bottom: 3px; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-family: inherit; font-size: .93rem; background: var(--bg); color: var(--text);
+    }
+    textarea { min-height: 64px; resize: vertical; }
+    .frac-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; align-items: center; }
+    .frac-bar span { font-size: .82rem; color: var(--muted); }
+    .summary-box {
+      background: rgba(20,184,166,.12); border: 1px solid rgba(20,184,166,.35);
+      border-radius: 10px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; font-weight: 700;
+    }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 80; }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius);
+      max-width: 720px; width: 100%; padding: 16px; box-shadow: 0 16px 40px rgba(0,0,0,.45); max-height: 92vh; overflow-y: auto;
+    }
+
+    .poster-preview-wrap { display: flex; justify-content: center; background: #0b1324; padding: 10px; border-radius: 12px; }
+    .poster-preview-wrap img { max-width: 100%; width: 340px; border-radius: 10px; box-shadow: 0 10px 26px rgba(0,0,0,.45); }
+    .slip-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .slip {
+      border: 1px dashed var(--border); border-radius: 8px; padding: 14px; background: #fffef7; color: #111827;
+      font-size: .92rem; white-space: pre-wrap; margin: 0 auto;
+    }
+    .slip.thermal-80 {
+      width: 80mm; max-width: 100%; border: 1px solid #000; border-radius: 0; background: #fff; color: #000;
+      font-family: "Noto Nastaliq Urdu", "Courier New", monospace; font-size: 12px; line-height: 1.55; padding: 8px 6px;
+    }
+    .toggle-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: .9rem; }
+    .toggle-row input { width: auto; }
+    @media print {
+      @page { margin: 4mm; }
+      body * { visibility: hidden; }
+      .modal-backdrop.printing, .modal-backdrop.printing .modal, .modal-backdrop.printing .slip, .modal-backdrop.printing .slip * { visibility: visible; }
+      .modal-backdrop.printing { position: static; background: none; padding: 0; display: block; }
+      .modal-backdrop.printing .modal { box-shadow: none; max-width: none; width: auto; padding: 0; border: none; }
+      .modal-backdrop.printing .slip-toolbar, .modal-backdrop.printing .slip-actions, .modal-backdrop.printing h3 { display: none !important; }
+      .modal-backdrop.printing .slip.thermal-80 { width: 72mm; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>✂️ درزی بک — Digital Tailor</h1>
+        <small id="userSub">آٹو سیو ناپ + پوسٹر گیلری + کلاؤڈ بیک اپ</small>
+        <div class="sync-pill" id="syncStatus">☁️ آٹو سیو فعال</div>
+      </div>
+      <button type="button" class="dots-btn" id="dotsBtn" title="مین مینو" aria-label="مین مینو">⋮</button>
+    </div>
+  </header>
+
+  <div class="dropdown" id="dotsMenu">
+    <button type="button" id="menuSearchBtn">🔍 کسٹمرز سرچ</button>
+    <button type="button" id="menuNewBtn">➕ نیو کسٹمرز</button>
+    <button type="button" id="menuShopBtn">🏪 دکان کی تفصیل / لوگو</button>
+    <button type="button" id="menuCloudCfgBtn">⚙️ آٹو سیو / کلاؤڈ سیٹنگ</button>
+    <button type="button" id="menuPwdBtn">🔑 پاسورڈ تبدیل کریں</button>
+    <hr />
+    <button type="button" id="menuAdminBtn" style="display:none">🛡️ ایڈمن پینل</button>
+    <button type="button" id="menuContactBtn">📞 رابطہ / مشورہ دیں</button>
+    <button type="button" id="menuPhotoBtn">📷 اپنے ہنر کی تصویر بھیجیں</button>
+    <button type="button" id="menuChannelBtn">📢 ہمارا واٹس ایپ چینل</button>
+    <hr />
+    <button type="button" class="danger-item" id="menuLogoutBtn">🚪 لاگ آؤٹ</button>
+  </div>
+
+  <!-- Auth View -->
+  <section class="auth-wrap" id="authView">
+    <div class="auth-card">
+      <h2 style="margin:0 0 6px; text-align:center;">🔐 درزی بک لاگ ان</h2>
+      <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:.88rem;">
+        صرف Gmail ایڈریس یا موبائل نمبر اور پاسورڈ کے ذریعے داخل ہوں
+      </p>
+      <div class="auth-tabs">
+        <button type="button" class="btn-outline btn-active" id="tabLogin">لاگ ان</button>
+        <button type="button" class="btn-outline" id="tabRegister">نیا اکاؤنٹ</button>
+      </div>
+      <form id="authForm">
+        <div id="shopNameWrap" style="display:none; margin-bottom:10px;">
+          <label>دکان / درزی کا نام</label>
+          <input type="text" id="authShop" placeholder="مثلاً: المدینہ ٹیلرز" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Gmail یا موبائل نمبر *</label>
+          <input type="text" id="authIdentifier" required dir="ltr" placeholder="name@gmail.com یا 03001234567" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>پاسورڈ *</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="کم از کم 6 حروف" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;" id="authSubmitBtn">لاگ ان کریں</button>
+        <button type="button" class="btn-outline" style="width:100%; margin-top:8px;" id="forgotBtn">🔓 پاسورڈ بھول گئے؟</button>
+        <div class="auth-msg" id="authMsg"></div>
+        <p style="margin:12px 0 0; padding:10px; border:1px solid var(--accent); border-radius:8px; font-size:.86rem; line-height:2;"><strong>نوٹ:</strong> براہِ کرم اپنے Gmail ایڈریس سے اکاؤنٹ بنائیں اور لاگ ان کریں۔ موبائل نمبر والے اکاؤنٹ کا پاسورڈ بھول جانے کی صورت میں اسے بحال نہیں کیا جا سکتا۔</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main App -->
+  <main class="container" id="mainApp" style="display:none">
+    <div class="card" id="noticeBar" style="display:none; margin-bottom:12px; white-space:pre-wrap;"></div>
+    <section class="stats" id="stats"></section>
+    <section class="card">
+      <h2>
+        <span>کسٹمر لسٹ & ریمائنڈرز</span>
+        <span class="badge" id="listCount">0</span>
+      </h2>
+      <div class="list-filters">
+        <select id="filterType">
+          <option value="all">تمام اقسام</option>
+          <option value="shalwar_qameez">شلوار قمیض</option>
+          <option value="kurta">کرتا</option>
+          <option value="waistcoat">واسکٹ</option>
+        </select>
+        <select id="filterStatus">
+          <option value="all">تمام ریکارڈز</option>
+          <option value="today">آج کی ڈیلیوری</option>
+          <option value="overdue">تاخیر شدہ ڈیلیوری</option>
+          <option value="due">بقایا رقم والے</option>
+          <option value="delivered">ڈیلیور ہو چکے</option>
+        </select>
+      </div>
+      <div class="customer-list" id="customerList"></div>
+    </section>
+  </main>
+
+  <!-- New / Edit Customer Modal -->
+  <div class="modal-backdrop" id="formModal">
+    <div class="modal">
+      <h3 style="margin-top:0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span id="formTitle">نیا کسٹمر / ناپ فارم</span>
+        <span class="badge" id="draftBadge">ڈرافٹ آٹو سیو</span>
+      </h3>
+      <form id="tailorForm">
+        <input type="hidden" id="recordId" />
+        <div class="form-grid">
+          <div><label>کسٹمر کا نام *</label><input type="text" id="name" required placeholder="مثلاً: محمد علی" /></div>
+          <div><label>فون نمبر (واٹس ایپ) *</label><input type="tel" id="phone" required placeholder="03001234567" dir="ltr" /></div>
+          <div>
+            <label>لباس کی قسم *</label>
+            <select id="garmentType">
+              <option value="shalwar_qameez">شلوار قمیض</option>
+              <option value="kurta">کرتا</option>
+              <option value="waistcoat">واسکٹ</option>
+            </select>
+          </div>
+          <div><label>ڈیلیوری تاریخ *</label><input type="date" id="deliveryDate" required /></div>
+          <div>
+            <label>سٹیٹس</label>
+            <select id="status">
+              <option value="pending">زیرِ تکمیل</option>
+              <option value="ready">تیار</option>
+              <option value="delivered">ڈیلیورڈ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="frac-bar">
+          <span>انچ کسر مدد:</span>
+          <button type="button" class="btn-outline btn-sm frac-btn" data-frac="⅛">⅛</button>
+          <button type="button" class="btn-outline btn-sm frac-btn" data-frac="¼">¼</button>
+          <button type="button" class="btn-outline btn-sm frac-btn" data-frac="½">½</button>
+          <button type="button" class="btn-outline btn-sm frac-btn" data-frac="¾">¾</button>
+        </div>
+
+        <div class="section-title">قمیض / کرتا / واسکٹ ناپ</div>
+        <div class="form-grid">
+          <div><label id="lbl_length">لمبائی</label><input type="text" class="meas-input" id="length" dir="ltr" placeholder="38½" /></div>
+          <div><label id="lbl_arm">بازو</label><input type="text" class="meas-input" id="arm" dir="ltr" placeholder="24¾" /></div>
+          <div><label id="lbl_chest">چھاتی</label><input type="text" class="meas-input" id="chest" dir="ltr" placeholder="22½" /></div>
+          <div><label id="lbl_shoulder">تیرا</label><input type="text" class="meas-input" id="shoulder" dir="ltr" placeholder="18¼" /></div>
+        </div>
+
+        <div class="form-grid" style="margin-top:10px">
+          <div class="combo-field">
+            <label>گھیرا (کیرا) + ناپ</label>
+            <div class="combo-row">
+              <select id="gheraStyle"><option value="گول">گول</option><option value="چورس">چورس</option></select>
+              <input type="text" class="meas-input" id="gheraSize" dir="ltr" placeholder="21½" />
+            </div>
+          </div>
+          <div class="combo-field">
+            <label>کف (میئرمنٹ)</label>
+            <input type="text" class="meas-input" id="cuffSize" dir="ltr" placeholder="9½" />
+          </div>
+          <div class="combo-field">
+            <label>کالر / بین + ناپ</label>
+            <div class="combo-row">
+              <select id="neckStyle"><option value="کالر">کالر</option><option value="بین">بین</option></select>
+              <input type="text" class="meas-input" id="neckSize" dir="ltr" placeholder="15½" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">شلوار / پاجامہ و پانچہ ناپ</div>
+        <div class="form-grid">
+          <div class="combo-field">
+            <label>شلوار / پاجامہ + ناپ</label>
+            <div class="combo-row">
+              <select id="bottomStyle"><option value="شلوار">شلوار</option><option value="پاجامہ">پاجامہ</option></select>
+              <input type="text" class="meas-input" id="bottomSize" dir="ltr" placeholder="39" />
+            </div>
+          </div>
+          <div class="combo-field">
+            <label>پانچہ (پونچا) + ناپ</label>
+            <div class="combo-row">
+              <select id="panchaStyle">
+                <option value="سادہ">سادہ</option>
+                <option value="جالی والا">جالی والا</option>
+                <option value="کڑھائی والا">کڑھائی والا</option>
+              </select>
+              <input type="text" class="meas-input" id="panchaSize" dir="ltr" placeholder="7½" />
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>ڈیزائن / سلائی نوٹس</label>
+          <textarea id="notes" placeholder="مثلاً: چاک پٹی، ڈبل سلائی، فرنٹ جیب..."></textarea>
+        </div>
+
+        <div class="form-grid" style="margin-top:10px">
+          <div><label>کل بل (روپے)</label><input type="number" id="totalAmount" min="0" value="0" /></div>
+          <div><label>ایڈوانس / ادا شدہ</label><input type="number" id="advanceAmount" min="0" value="0" /></div>
+        </div>
+
+        <div class="summary-box">
+          <div>کل بل: <span class="ltr-num" id="calcTotal">0</span></div>
+          <div>ایڈوانس: <span class="paid-text ltr-num" id="calcAdvance">0</span></div>
+          <div>بقایا: <span class="due-text ltr-num" id="calcDue">0</span></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="btn-primary">💾 محفوظ کریں + پوسٹر آٹو سیو</button>
+          <button type="button" class="btn-outline" id="closeFormBtn">بند کریں</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="modal">
+      <h3 style="margin-top:0">🔍 کسٹمرز سرچ (نام یا موبائل نمبر)</h3>
+      <input type="text" id="modalSearchInput" placeholder="نام یا موبائل نمبر لکھیں..." style="margin-bottom:12px;" />
+      <div class="customer-list" id="searchResults"></div>
+      <div style="margin-top:12px; text-align:left;"><button type="button" class="btn-outline" id="closeSearchBtn">بند کریں</button></div>
+    </div>
+  </div>
+
+  <!-- Poster & Slip Modal -->
+  <div class="modal-backdrop" id="slipModal">
+    <div class="modal">
+      <h3 style="margin-top:0">🧾 پوسٹر بل / پرچی</h3>
+      <div class="slip-toolbar">
+        <button type="button" class="btn-outline btn-sm btn-active" id="modePosterBtn">🖼️ واٹس ایپ پوسٹر</button>
+        <button type="button" class="btn-outline btn-sm" id="modeThermalBtn">🖨️ 80mm تھرمل</button>
+        <button type="button" class="btn-outline btn-sm" id="modeNormalBtn">📄 عام پرچی</button>
+      </div>
+      <div class="poster-preview-wrap" id="posterWrap"><img id="posterImg" alt="بل پوسٹر" /></div>
+      <div class="slip thermal-80" id="slipText" style="display:none"></div>
+      <div class="slip-actions" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn-wa" id="waSendBtn">📲 واٹس ایپ پر پوسٹر بھیجیں</button>
+        <button type="button" class="btn-primary" id="downloadPosterBtn">⬇️ پوسٹر ڈاؤن لوڈ</button>
+        <button type="button" class="btn-outline" id="printSlipBtn">🖨️ پرنٹ</button>
+        <button type="button" class="btn-outline" id="closeSlipBtn">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud & Auto-Save Modal -->
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal">
+      <h3 style="margin-top:0">⚙️ آٹو سیو اور آن لائن کلاؤڈ سیٹنگ</h3>
+      <label class="toggle-row">
+        <input type="checkbox" id="autoDownloadPoster" />
+        <span>ریکارڈ محفوظ ہوتے ہی پوسٹر (PNG) خودکار ڈیوائس میں سیو کریں</span>
+      </label>
+      <div style="display:none">
+        <label>Cloud Endpoint URL (PUT/GET JSON)</label>
+        <input type="url" id="cloudUrl" dir="ltr" placeholder="https://api.jsonbin.io/v3/b/YOUR_BIN_ID" />
+      </div>
+      <div style="display:none">
+        <label>X-Master-Key / Bearer Token (اختیاری)</label>
+        <input type="text" id="cloudKey" dir="ltr" placeholder="optional secret key" />
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-primary" id="saveCloudBtn">محفوظ اور سنک کریں</button>
+        <button type="button" class="btn-outline" id="closeCloudBtn">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal">
+      <h3 style="margin-top:0">🏪 دکان کی تفصیل</h3>
+      <div style="margin-bottom:10px;"><label>دکان کا نام</label><input type="text" id="shopName" maxlength="40" /></div>
+      <div style="margin-bottom:10px;"><label>دکاندار کا نام</label><input type="text" id="shopOwner" maxlength="40" /></div>
+      <div style="margin-bottom:10px;"><label>فون / واٹس ایپ</label><input type="tel" id="shopPhone" dir="ltr" maxlength="20" /></div>
+      <div style="margin-bottom:10px;"><label>پتہ</label><input type="text" id="shopAddress" maxlength="70" /></div>
+      <div style="margin-bottom:12px;"><label>دکان کا لوگو</label><input type="file" id="shopLogo" accept="image/*" />
+        <img id="logoPreview" alt="لوگو" style="display:none; max-width:110px; margin-top:8px; border-radius:10px;" /></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-primary" id="saveShopBtn">محفوظ کریں</button>
+        <button type="button" class="btn-outline" id="closeShopBtn">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <h3 style="margin-top:0">🛡️ ایڈمن پینل</h3>
+      <label>تمام دکانداروں کے لیے اعلان (خالی چھوڑیں تو ہٹ جائے گا)</label>
+      <textarea id="noticeText" maxlength="500"></textarea>
+      <button type="button" class="btn-primary" id="saveNoticeBtn" style="margin:8px 0 14px;">اعلان شائع کریں</button>
+      <div class="section-title">📩 پیغامات اور تصویریں (تازہ 30)</div>
+      <div class="customer-list" id="msgList"></div>
+      <div class="section-title">دکانیں: <span id="shopCount">0</span></div>
+      <div class="customer-list" id="shopList"></div>
+      <button type="button" class="btn-outline" id="closeAdminBtn" style="margin-top:12px;">بند کریں</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="msgModal">
+    <div class="modal">
+      <h3 style="margin-top:0" id="msgTitle"></h3>
+      <p id="msgNote" style="color:var(--muted)"></p>
+      <textarea id="msgText" maxlength="1000" placeholder="یہاں لکھیں..."></textarea>
+      <input type="file" id="msgFile" accept="image/*" style="margin-top:8px;" />
+      <img id="msgPreview" alt="تصویر" style="display:none; max-width:100%; margin-top:8px; border-radius:10px;" />
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn-primary" id="sendMsgBtn">بھیجیں</button>
+        <button type="button" class="btn-outline" id="closeMsgBtn">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Modal -->
+  <div class="modal-backdrop" id="pwdModal">
+    <div class="modal">
+      <h3 style="margin-top:0">🔑 پاسورڈ تبدیل کریں</h3>
+      <div style="margin-bottom:10px;"><label>موجودہ پاسورڈ</label><input type="password" id="oldPwd" /></div>
+      <div style="margin-bottom:12px;"><label>نیا پاسورڈ (کم از کم 6 حروف)</label><input type="password" id="newPwd" minlength="6" /></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-primary" id="savePwdBtn">محفوظ کریں</button>
+        <button type="button" class="btn-outline" id="closePwdBtn">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // ⬇️ یہاں اپنا Firebase کنفیگ پیسٹ کریں (Project settings > Your apps)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDG85WYTSWy-YVpfmpwUpVJLU1cu_-Sv84",
+      authDomain: "digital-tailor-10ec4.firebaseapp.com",
+      databaseURL: "https://digital-tailor-10ec4-default-rtdb.firebaseio.com",
+      projectId: "digital-tailor-10ec4",
+      storageBucket: "digital-tailor-10ec4.firebasestorage.app",
+      messagingSenderId: "911276487710",
+      appId: "1:911276487710:web:3e58bbb5b3a2d1f652ea0f",
+      measurementId: "G-MPTWX6S673"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const fbAuth = firebase.auth(), fs = firebase.firestore();
+    fs.enablePersistence().catch(() => {});
+    let unsubscribe = null, known = {}, pendingShop = "";
+    const custRef = () => fs.collection("users").doc(currentUser.id).collection("customers");
+    const toEmail = (k) => k.includes("@") ? k : k + "@darzibook.example";
+
+    const USERS_KEY = "darzi_book_users_v1";
+    const SESSION_KEY = "darzi_book_session_v1";
+    const GARMENT_META = {
+      shalwar_qameez: { title: "شلوار قمیض", length: "لمبائی", arm: "بازو", chest: "چھاتی", shoulder: "تیرا" },
+      kurta: { title: "کرتا", length: "کرتا لمبائی", arm: "بازو", chest: "چھاتی", shoulder: "تیرا" },
+      waistcoat: { title: "واسکٹ", length: "واسکٹ لمبائی", arm: "آرم ہول", chest: "چھاتی", shoulder: "تیرا" }
+    };
+
+    let authMode = "login", currentUser = null, records = [], db = null;
+    let lastFocusedMeas = document.getElementById("length");
+    let currentSlipRecord = null, slipMode = "poster", posterDataUrl = "";
+
+    const storageKeyForUser = (id) => `darzi_book_records_${id}`;
+    const draftKeyForUser = (id) => `darzi_book_draft_${id}`;
+    const cloudKeyForUser = (id) => `darzi_book_cloud_${id}`;
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const escapeHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    // IndexedDB for auto-saved poster images (like Facebook photo storage)
+    function openPosterDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open("DarziBookMediaDB", 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore("posters"); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+    async function savePosterToDB(recordId, dataUrl) {
+      if (!currentUser || !db) return;
+      const tx = db.transaction("posters", "readwrite");
+      tx.objectStore("posters").put(dataUrl, `${currentUser.id}_${recordId}`);
+    }
+    async function getPosterFromDB(recordId) {
+      if (!currentUser || !db) return "";
+      return new Promise((resolve) => {
+        const tx = db.transaction("posters", "readonly");
+        const req = tx.objectStore("posters").get(`${currentUser.id}_${recordId}`);
+        req.onsuccess = () => resolve(req.result || "");
+        req.onerror = () => resolve("");
+      });
+    }
+
+    async function hashPassword(pwd) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pwd));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return btoa(unescape(encodeURIComponent(pwd)));
+    }
+    const normalizeIdentifier = (raw) => { const v = (raw || "").trim().toLowerCase(); return v.includes("@") ? v : v.replace(/\D/g, ""); };
+    const isValidIdentifier = (raw) => { const v = (raw || "").trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^0?3\d{9}$|^\+?\d{10,15}$/.test(v.replace(/[\s-]/g, "")); };
+    const loadUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch { return []; } };
+    const saveUsers = (u) => localStorage.setItem(USERS_KEY, JSON.stringify(u));
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("btn-active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("btn-active", mode === "register");
+      document.getElementById("shopNameWrap").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "لاگ ان کریں" : "اکاؤنٹ بنائیں";
+      document.getElementById("authMsg").className = "auth-msg";
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const rawId = document.getElementById("authIdentifier").value.trim();
+      const pwd = document.getElementById("authPassword").value;
+      const msg = document.getElementById("authMsg");
+      const fail = (t) => { msg.className = "auth-msg err"; msg.textContent = t; };
+      if (!isValidIdentifier(rawId)) return fail("درست Gmail یا موبائل نمبر درج کریں۔");
+      if (pwd.length < 6) return fail("پاسورڈ کم از کم 6 حروف کا ہو۔");
+      const email = toEmail(normalizeIdentifier(rawId));
+      try {
+        if (authMode === "register") {
+          pendingShop = document.getElementById("authShop").value.trim() || "درزی بک";
+          const cred = await fbAuth.createUserWithEmailAndPassword(email, pwd);
+          await cred.user.updateProfile({ displayName: pendingShop });
+          document.getElementById("userSub").textContent = `${pendingShop} — ${rawId}`;
+        } else {
+          await fbAuth.signInWithEmailAndPassword(email, pwd);
+        }
+        msg.className = "auth-msg";
+      } catch (err) {
+        if (err.code === "auth/email-already-in-use") fail("یہ اکاؤنٹ پہلے سے موجود ہے۔");
+        else if (err.code === "auth/network-request-failed") fail("انٹرنیٹ چیک کریں۔");
+        else if (["auth/invalid-credential","auth/invalid-login-credentials","auth/wrong-password","auth/user-not-found"].includes(err.code)) fail("غلط Gmail/موبائل نمبر یا پاسورڈ ہے۔");
+        else fail("مسئلہ: " + err.code);
+      }
+    }
+
+    // پرانا (فون میں محفوظ) ڈیٹا اکاؤنٹ میں منتقل کرنا
+    function importOldData(idKey) {
+      const flag = "darzi_migrated_" + idKey;
+      const old = loadUsers().find(u => u.idKey === idKey);
+      if (!old || localStorage.getItem(flag)) return;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(storageKeyForUser(old.id)) || "[]"); } catch {}
+      if (!list.length || !confirm("اس فون میں پرانے کسٹمرز موجود ہیں۔ اس اکاؤنٹ میں منتقل کریں؟")) return;
+      list.map(normalizeRecord).forEach(r => { if (!known[r.id]) custRef().doc(String(r.id)).set(r).catch(syncError); });
+      localStorage.setItem(flag, "1");
+    }
+
+    const syncError = (err) => setSyncPill("⚠️ محفوظ نہیں ہوا: " + (err.code || "error"));
+
+    let profile = {}, logoImg = null, newLogo = "", unsubProfile = null;
+    const profileRef = () => fs.collection("users").doc(currentUser.id);
+    function applyProfile(data) {
+      profile = data || {};
+      if (profile.shopName) currentUser.shop = profile.shopName;
+      document.getElementById("userSub").textContent = `${currentUser.shop} — ${currentUser.display}`;
+      logoImg = null;
+      if (profile.logo) { const img = new Image(); img.onload = () => { logoImg = img; }; img.src = profile.logo; }
+    }
+    const shopLines = () => [
+      profile.owner ? `دکاندار: ${profile.owner}` : "",
+      profile.phone ? `رابطہ: ${profile.phone}` : "",
+      profile.address ? `پتہ: ${profile.address}` : ""
+    ].filter(Boolean);
+
+    let unsubNotice = null, notice = "";
+    function startExtras(user, idKey) {
+      profileRef().set({ account: idKey, signupName: user.displayName || pendingShop || "", lastSeen: todayISO() }, { merge: true }).catch(() => {});
+      fs.collection("admins").doc(user.uid).get()
+        .then(d => { if (currentUser?.id === user.uid && d.exists) document.getElementById("menuAdminBtn").style.display = ""; })
+        .catch(() => {});
+      unsubNotice = fs.collection("settings").doc("notice").onSnapshot(d => {
+        notice = d.data()?.text || "";
+        const bar = document.getElementById("noticeBar");
+        bar.textContent = "📣 " + notice; bar.style.display = notice ? "block" : "none";
+      }, () => {});
+    }
+    function stopExtras() {
+      if (unsubNotice) unsubNotice();
+      unsubNotice = null; notice = "";
+      document.getElementById("menuAdminBtn").style.display = "none";
+      document.getElementById("noticeBar").style.display = "none";
+      document.getElementById("shopList").textContent = "";
+      document.getElementById("msgList").textContent = "";
+      msgImage = "";
+    }
+    async function openAdmin() {
+      closeMenu();
+      const list = document.getElementById("shopList");
+      list.textContent = "لوڈ ہو رہا ہے...";
+      document.getElementById("noticeText").value = notice;
+      document.getElementById("adminModal").classList.add("open");
+      loadMessages();
+      try {
+        const snap = await fs.collection("users").get();
+        list.textContent = "";
+        document.getElementById("shopCount").textContent = snap.docs.length;
+        snap.docs.map(d => d.data()).sort((a, b) => String(b.lastSeen || "").localeCompare(String(a.lastSeen || ""))).forEach(u => {
+          const box = document.createElement("div"); box.className = "customer-item";
+          const add = (t) => { if (t) { const line = document.createElement("div"); line.textContent = t; box.appendChild(line); } };
+          if (String(u.logo || "").startsWith("data:image/")) { const img = new Image(); img.src = u.logo; img.style.maxWidth = "60px"; box.appendChild(img); }
+          add("🏪 " + (u.shopName || u.signupName || "بغیر نام"));
+          add(u.owner && "دکاندار: " + u.owner);
+          add(u.phone && "رابطہ: " + u.phone);
+          add(u.address && "پتہ: " + u.address);
+          add("اکاؤنٹ: " + (u.account || "-"));
+          add("آخری بار: " + (u.lastSeen || "-"));
+          let n = String(u.phone || (String(u.account || "").includes("@") ? "" : u.account || "")).replace(/\D/g, "");
+          if (n.startsWith("03") && n.length === 11) n = "92" + n.slice(1);
+          if (n) { const a = document.createElement("a"); a.href = `https://wa.me/${n}`; a.target = "_blank"; a.textContent = "📲 واٹس ایپ"; box.appendChild(a); }
+          list.appendChild(box);
+        });
+      } catch (err) { list.textContent = "لسٹ نہیں کھلی: " + (err.code || err.message); }
+    }
+
+    function enterApp(user) {
+      const idKey = user.email.replace("@darzibook.example", "");
+      currentUser = { id: user.uid, display: idKey, shop: user.displayName || pendingShop || "درزی بک" };
+      document.getElementById("authView").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      document.getElementById("userSub").textContent = `${currentUser.shop} — ${currentUser.display}`;
+      let first = true;
+      startExtras(user, idKey);
+      unsubProfile = profileRef().onSnapshot(d => applyProfile(d.data()), syncError);
+      unsubscribe = custRef().onSnapshot({ includeMetadataChanges: true }, (snap) => {
+        records = snap.docs.map(d => normalizeRecord(d.data()))
+          .sort((a, b) => String(b.id).localeCompare(String(a.id)));
+        known = {}; records.forEach(r => known[r.id] = JSON.stringify(r));
+        renderAll();
+        setSyncPill(snap.metadata.hasPendingWrites || snap.metadata.fromCache ? "⏳ فون میں محفوظ، سنک باقی" : "☁️ آن لائن محفوظ");
+        if (first && !snap.metadata.fromCache) { first = false; importOldData(idKey); }
+      }, syncError);
+    }
+
+    function leaveApp() {
+      stopExtras();
+      if (unsubscribe) unsubscribe();
+      document.getElementById("userSub").textContent = "آٹو سیو ناپ + پوسٹر گیلری + کلاؤڈ بیک اپ";
+      setSyncPill("☁️ آٹو سیو فعال");
+      if (unsubProfile) unsubProfile();
+      unsubProfile = null; profile = {}; logoImg = null;
+      unsubscribe = null; currentUser = null; records = []; known = {}; pendingShop = "";
+      document.getElementById("customerList").innerHTML = "";
+      document.getElementById("searchResults").innerHTML = "";
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("authView").style.display = "flex";
+      document.getElementById("authPassword").value = "";
+    }
+    function logoutUser() { fbAuth.signOut(); }
+
+    function getCloudCfg() {
+      if (!currentUser) return { url: "", key: "", autoDownloadPoster: false };
+      try { return { autoDownloadPoster: false, ...JSON.parse(localStorage.getItem(cloudKeyForUser(currentUser.id)) || "{}") }; } catch { return { url: "", key: "", autoDownloadPoster: false }; }
+    }
+    function setSyncPill(text) { document.getElementById("syncStatus").textContent = text; }
+
+    async function syncCloud() {
+      if (!currentUser) return;
+      saveToStorage();
+    }
+
+    function applyGarmentDefaults() {
+      const meta = GARMENT_META[document.getElementById("garmentType").value] || GARMENT_META.shalwar_qameez;
+      ["length","arm","chest","shoulder"].forEach(k => document.getElementById("lbl_" + k).textContent = meta[k]);
+    }
+
+    function normalizeRecord(r) {
+      const m = r.measurements || {};
+      return {
+        garmentType: "shalwar_qameez", status: "pending", totalAmount: 0, advanceAmount: 0, ...r,
+        measurements: {
+          length: m.length || "", arm: m.arm || m.sleeve || "", chest: m.chest || "", shoulder: m.shoulder || "",
+          gheraStyle: m.gheraStyle || "گول", gheraSize: m.gheraSize || m.waist || "",
+          cuffSize: m.cuffSize || "", neckStyle: m.neckStyle || "کالر", neckSize: m.neckSize || m.collar || "",
+          bottomStyle: m.bottomStyle || "شلوار", bottomSize: m.bottomSize || m.shalwar || "",
+          panchaStyle: m.panchaStyle || "سادہ", panchaSize: m.panchaSize || m.pancha || ""
+        }
+      };
+    }
+
+    function loadRecords() {
+      if (!currentUser) return [];
+      try { const d = JSON.parse(localStorage.getItem(storageKeyForUser(currentUser.id)) || "[]"); return Array.isArray(d) ? d.map(normalizeRecord) : []; } catch { return []; }
+    }
+    function saveToStorage() {
+      if (!currentUser) return;
+      const ids = new Set();
+      records.forEach(r => {
+        ids.add(String(r.id));
+        const json = JSON.stringify(r);
+        if (known[r.id] !== json) { known[r.id] = json; custRef().doc(String(r.id)).set(JSON.parse(json)).catch(syncError); }
+      });
+      Object.keys(known).forEach(id => {
+        if (!ids.has(id)) { delete known[id]; custRef().doc(id).delete().catch(syncError); }
+      });
+    }
+    function collectFormData() {
+      return {
+        id: document.getElementById("recordId").value || ("r_" + Date.now()),
+        name: document.getElementById("name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        garmentType: document.getElementById("garmentType").value,
+        deliveryDate: document.getElementById("deliveryDate").value,
+        status: document.getElementById("status").value,
+        measurements: {
+          length: document.getElementById("length").value.trim(), arm: document.getElementById("arm").value.trim(),
+          chest: document.getElementById("chest").value.trim(), shoulder: document.getElementById("shoulder").value.trim(),
+          gheraStyle: document.getElementById("gheraStyle").value, gheraSize: document.getElementById("gheraSize").value.trim(),
+          cuffSize: document.getElementById("cuffSize").value.trim(), neckStyle: document.getElementById("neckStyle").value,
+          neckSize: document.getElementById("neckSize").value.trim(), bottomStyle: document.getElementById("bottomStyle").value,
+          bottomSize: document.getElementById("bottomSize").value.trim(), panchaStyle: document.getElementById("panchaStyle").value,
+          panchaSize: document.getElementById("panchaSize").value.trim()
+        },
+        notes: document.getElementById("notes").value.trim(),
+        totalAmount: Number(document.getElementById("totalAmount").value || 0),
+        advanceAmount: Number(document.getElementById("advanceAmount").value || 0)
+      };
+    }
+
+    function saveDraftAuto() {
+      if (!currentUser) return;
+      localStorage.setItem(draftKeyForUser(currentUser.id), JSON.stringify(collectFormData()));
+      document.getElementById("draftBadge").textContent = "ڈرافٹ محفوظ ✓";
+    }
+
+    function updateCalc() {
+      const total = Number(document.getElementById("totalAmount").value || 0);
+      const adv = Number(document.getElementById("advanceAmount").value || 0);
+      document.getElementById("calcTotal").textContent = total.toLocaleString();
+      document.getElementById("calcAdvance").textContent = adv.toLocaleString();
+      document.getElementById("calcDue").textContent = Math.max(0, total - adv).toLocaleString();
+    }
+
+    function fillForm(rec) {
+      const r = normalizeRecord(rec), m = r.measurements;
+      document.getElementById("recordId").value = r.id || "";
+      document.getElementById("name").value = r.name || "";
+      document.getElementById("phone").value = r.phone || "";
+      document.getElementById("garmentType").value = r.garmentType;
+      applyGarmentDefaults();
+      document.getElementById("deliveryDate").value = r.deliveryDate || new Date(Date.now() + 86400000 * 5).toISOString().slice(0, 10);
+      document.getElementById("status").value = r.status;
+      ["length","arm","chest","shoulder","gheraSize","cuffSize","neckSize","bottomSize","panchaSize"].forEach(k => document.getElementById(k).value = m[k] || "");
+      document.getElementById("gheraStyle").value = m.gheraStyle;
+      document.getElementById("neckStyle").value = m.neckStyle;
+      document.getElementById("bottomStyle").value = m.bottomStyle;
+      document.getElementById("panchaStyle").value = m.panchaStyle;
+      document.getElementById("notes").value = r.notes || "";
+      document.getElementById("totalAmount").value = r.totalAmount || 0;
+      document.getElementById("advanceAmount").value = r.advanceAmount || 0;
+      updateCalc();
+    }
+
+    function openFormModal(recId = "") {
+      document.getElementById("tailorForm").reset();
+      document.getElementById("formTitle").textContent = "نیا کسٹمر / ناپ فارم";
+      if (recId) {
+        const raw = records.find(x => x.id === recId);
+        if (raw) { fillForm(raw); document.getElementById("formTitle").textContent = `ترمیم: ${raw.name}`; }
+      } else {
+        let draft = null;
+        try { draft = JSON.parse(localStorage.getItem(draftKeyForUser(currentUser.id)) || "null"); } catch {}
+        if (draft && (draft.name || draft.phone || draft.measurements?.length)) {
+          fillForm(draft);
+          document.getElementById("draftBadge").textContent = "ڈرافٹ بحال ✓";
+        } else {
+          fillForm({ deliveryDate: new Date(Date.now() + 86400000 * 5).toISOString().slice(0, 10) });
+          document.getElementById("draftBadge").textContent = "ڈرافٹ آٹو سیو";
+        }
+      }
+      document.getElementById("formModal").classList.add("open");
+    }
+
+    async function saveRecord(e) {
+      e.preventDefault();
+      const rec = normalizeRecord(collectFormData());
+      const idx = records.findIndex(r => r.id === rec.id);
+      if (idx >= 0) records[idx] = rec; else records.unshift(rec);
+      saveToStorage();
+      localStorage.removeItem(draftKeyForUser(currentUser.id));
+
+      // Auto-generate and save poster like Facebook photo save
+      const dataUrl = buildPosterDataUrl(rec);
+      await savePosterToDB(rec.id, dataUrl);
+      if (getCloudCfg().autoDownloadPoster) {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `darzi-poster-${rec.name || "bill"}.png`;
+        a.click();
+      }
+
+      renderAll();
+      document.getElementById("formModal").classList.remove("open");
+    }
+
+    function getMeasTiles(r) {
+      const m = normalizeRecord(r).measurements, meta = GARMENT_META[r.garmentType] || GARMENT_META.shalwar_qameez;
+      return [
+        [meta.length, m.length], [meta.arm, m.arm], [meta.chest, m.chest], [meta.shoulder, m.shoulder],
+        [`گھیرا (${m.gheraStyle})`, m.gheraSize], ["کف", m.cuffSize], [m.neckStyle, m.neckSize],
+        [m.bottomStyle, m.bottomSize], [`پانچہ (${m.panchaStyle})`, m.panchaSize]
+      ].filter(([, v]) => v);
+    }
+
+    function buildPosterDataUrl(raw) {
+      const r = normalizeRecord(raw), m = r.measurements, meta = GARMENT_META[r.garmentType] || GARMENT_META.shalwar_qameez;
+      const due = Math.max(0, (r.totalAmount || 0) - (r.advanceAmount || 0));
+      const canvas = document.createElement("canvas");
+      canvas.width = 760; canvas.height = 1040;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 760, 1040);
+      grad.addColorStop(0, "#0f766e"); grad.addColorStop(0.28, "#115e59"); grad.addColorStop(0.281, "#0f172a"); grad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 760, 1040);
+
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "right"; ctx.font = "bold 40px sans-serif";
+      ctx.fillText(`✂️ ${currentUser?.shop || "درزی بک"}`, 710, 76, 470);
+      ctx.fillStyle = "#99f6e4"; ctx.font = "24px sans-serif";
+      ctx.fillText(`ڈیجیٹل بل / ناپ پوسٹر  •  ${meta.title}`, 710, 122, 470);
+      ctx.fillStyle = "#ffffff"; ctx.font = "24px sans-serif";
+      shopLines().forEach((t, i) => ctx.fillText("\u200F" + t, 710, 180 + i * 46, 470));
+      if (logoImg) {
+        ctx.save(); ctx.beginPath(); ctx.roundRect(40, 40, 180, 180, 24); ctx.clip();
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(40, 40, 180, 180);
+        const k = Math.min(180 / logoImg.width, 180 / logoImg.height), w = logoImg.width * k, h = logoImg.height * k;
+        ctx.drawImage(logoImg, 40 + (180 - w) / 2, 40 + (180 - h) / 2, w, h);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.roundRect(40, 320, 680, 135, 18); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.font = "bold 30px sans-serif"; ctx.fillText(`\u200Fکسٹمر: ${r.name}`, 690, 375);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = "24px sans-serif"; ctx.fillText(`فون: ${r.phone}   |   ڈیلیوری: ${r.deliveryDate || "-"}`, 690, 422);
+
+      const rows = [
+        [meta.length, m.length || "-"], [meta.arm, m.arm || "-"],
+        [meta.chest, m.chest || "-"], [meta.shoulder, m.shoulder || "-"],
+        [`گھیرا (${m.gheraStyle})`, m.gheraSize || "-"], ["کف", m.cuffSize || "-"],
+        [m.neckStyle, m.neckSize || "-"], [m.bottomStyle, m.bottomSize || "-"],
+        [`پانچہ (${m.panchaStyle})`, m.panchaSize || "-"]
+      ];
+      rows.forEach(([k, v], i) => {
+        const col = i % 2, row = Math.floor(i / 2);
+        const x = col === 0 ? 390 : 40, y = 480 + row * 74;
+        ctx.fillStyle = "#162033"; ctx.beginPath(); ctx.roundRect(x, y, 330, 60, 12); ctx.fill();
+        ctx.fillStyle = "#94a3b8"; ctx.font = "22px sans-serif"; ctx.fillText(k, x + 310, y + 38);
+        ctx.fillStyle = "#5eead4"; ctx.font = "bold 26px sans-serif"; ctx.textAlign = "left"; ctx.fillText(v, x + 18, y + 39);
+        ctx.textAlign = "right";
+      });
+
+      ctx.fillStyle = "#134e4a"; ctx.beginPath(); ctx.roundRect(40, 865, 680, 110, 16); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px sans-serif";
+      ctx.fillText(`کل بل: ${(r.totalAmount || 0).toLocaleString()}   |   ایڈوانس: ${(r.advanceAmount || 0).toLocaleString()}`, 690, 915);
+      ctx.fillStyle = "#fde68a"; ctx.font = "bold 30px sans-serif"; ctx.fillText(`بقایا رقم: ${due.toLocaleString()} روپے`, 690, 956);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function buildSlipText(raw, isThermal) {
+      const r = normalizeRecord(raw), m = r.measurements, meta = GARMENT_META[r.garmentType] || GARMENT_META.shalwar_qameez;
+      const due = Math.max(0, (r.totalAmount || 0) - (r.advanceAmount || 0));
+      const line = isThermal ? "================================" : "--------------------------------";
+      return [
+        `✂️ ${currentUser?.shop || "درزی بک"} — بل / پرچی`, ...shopLines(), `قسم: ${meta.title}`, `نام: ${r.name}`, `فون: ${r.phone}`, `ڈیلیوری: ${r.deliveryDate || "-"}`, line,
+        `${meta.length}: ${m.length || "-"} | ${meta.arm}: ${m.arm || "-"}`, `${meta.chest}: ${m.chest || "-"} | ${meta.shoulder}: ${m.shoulder || "-"}`,
+        `گھیرا (${m.gheraStyle}): ${m.gheraSize || "-"}`, `کف: ${m.cuffSize || "-"}`, `${m.neckStyle}: ${m.neckSize || "-"}`,
+        `${m.bottomStyle}: ${m.bottomSize || "-"}`, `پانچہ (${m.panchaStyle}): ${m.panchaSize || "-"}`,
+        r.notes ? `نوٹس: ${r.notes}` : "", line, `کل بل: ${r.totalAmount || 0}`, `ایڈوانس: ${r.advanceAmount || 0}`, `بقایا: ${due}`
+      ].filter(Boolean).join("\n");
+    }
+
+    async function setSlipMode(mode) {
+      slipMode = mode;
+      document.getElementById("modePosterBtn").classList.toggle("btn-active", mode === "poster");
+      document.getElementById("modeThermalBtn").classList.toggle("btn-active", mode === "thermal");
+      document.getElementById("modeNormalBtn").classList.toggle("btn-active", mode === "normal");
+      document.getElementById("posterWrap").style.display = mode === "poster" ? "flex" : "none";
+      const slipEl = document.getElementById("slipText");
+      slipEl.style.display = mode === "poster" ? "none" : "block";
+      slipEl.classList.toggle("thermal-80", mode === "thermal");
+      if (currentSlipRecord) {
+        posterDataUrl = buildPosterDataUrl(currentSlipRecord);
+        document.getElementById("posterImg").src = posterDataUrl;
+        slipEl.textContent = buildSlipText(currentSlipRecord, mode === "thermal");
+      }
+    }
+
+    async function openSlip(id) {
+      const r = records.find(x => x.id === id); if (!r) return;
+      currentSlipRecord = r;
+      await setSlipMode(slipMode);
+      let digits = (r.phone || "").replace(/\D/g, "");
+      if (digits.startsWith("03") && digits.length === 11) digits = "92" + digits.slice(1);
+      const waText = buildSlipText(r, false);
+      document.getElementById("waSendBtn").onclick = async () => {
+        try {
+          const blob = await (await fetch(posterDataUrl)).blob();
+          const file = new File([blob], `darzi-poster-${r.name || "bill"}.png`, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "درزی بک پوسٹر", text: waText });
+            return;
+          }
+        } catch {}
+        const a = document.createElement("a"); a.href = posterDataUrl; a.download = `darzi-poster-${r.name || "bill"}.png`; a.click();
+        window.open(`https://wa.me/${digits}?text=${encodeURIComponent(waText)}`, "_blank");
+      };
+      document.getElementById("slipModal").classList.add("open");
+    }
+
+    function renderSearchResults() {
+      const q = (document.getElementById("modalSearchInput").value || "").trim().toLowerCase();
+      const box = document.getElementById("searchResults");
+      const matches = records.filter(r => !q || (r.name || "").toLowerCase().includes(q) || (r.phone || "").toLowerCase().includes(q));
+      if (!matches.length) { box.innerHTML = `<p style="color:var(--muted);text-align:center;">کوئی کسٹمر نہیں ملا۔</p>`; return; }
+      box.innerHTML = matches.map(raw => {
+        const r = normalizeRecord(raw), meta = GARMENT_META[r.garmentType] || GARMENT_META.shalwar_qameez;
+        return `<div class="customer-item">
+          <div class="item-top"><div><strong>${escapeHtml(r.name)}</strong> <span class="ltr-num">(${escapeHtml(r.phone)})</span> <span class="badge badge-type">${meta.title}</span></div><span class="badge ltr-num">📅 ${r.deliveryDate || "-"}</span></div>
+          <div class="meas-grid">${getMeasTiles(r).map(([k, v]) => `<div class="meas-tile"><span class="k">${escapeHtml(k)}</span><span class="v">${escapeHtml(v)}</span></div>`).join("")}</div>
+          <div class="item-actions">
+            <button type="button" class="btn-primary btn-sm" onclick="document.getElementById('searchModal').classList.remove('open');openFormModal('${r.id}')">ناپ کھولیں / ترمیم</button>
+            <button type="button" class="btn-wa btn-sm" onclick="document.getElementById('searchModal').classList.remove('open');openSlip('${r.id}')">📲 واٹس ایپ پوسٹر</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderStats() {
+      const today = todayISO();
+      const totalDue = records.reduce((s, r) => s + Math.max(0, (r.totalAmount || 0) - (r.advanceAmount || 0)), 0);
+      const dueToday = records.filter(r => r.status !== "delivered" && r.deliveryDate === today).length;
+      const overdue = records.filter(r => r.status !== "delivered" && r.deliveryDate && r.deliveryDate < today).length;
+      document.getElementById("stats").innerHTML = `
+        <div class="stat-card"><div class="label">کل کسٹمرز</div><div class="val ltr-num">${records.length}</div></div>
+        <div class="stat-card"><div class="label">آج کی ڈیلیوری</div><div class="val ltr-num">${dueToday}</div></div>
+        <div class="stat-card"><div class="label">تاخیر شدہ</div><div class="val ltr-num" style="color:#f87171">${overdue}</div></div>
+        <div class="stat-card"><div class="label">کل بقایا رقم</div><div class="val ltr-num" style="color:#fbbf24">${totalDue.toLocaleString()}</div></div>
+      `;
+    }
+
+    function renderList() {
+      const typeFilter = document.getElementById("filterType").value, filter = document.getElementById("filterStatus").value, today = todayISO();
+      const filtered = records.filter(r => {
+        if (typeFilter !== "all" && (r.garmentType || "shalwar_qameez") !== typeFilter) return false;
+        const due = Math.max(0, (r.totalAmount || 0) - (r.advanceAmount || 0));
+        if (filter === "today") return r.status !== "delivered" && r.deliveryDate === today;
+        if (filter === "overdue") return r.status !== "delivered" && r.deliveryDate && r.deliveryDate < today;
+        if (filter === "due") return due > 0;
+        if (filter === "delivered") return r.status === "delivered";
+        return true;
+      });
+      document.getElementById("listCount").textContent = filtered.length;
+      const box = document.getElementById("customerList");
+      if (!filtered.length) { box.innerHTML = `<p style="color:var(--muted);text-align:center;">کوئی ریکارڈ نہیں ملا۔</p>`; return; }
+      box.innerHTML = filtered.map(raw => {
+        const r = normalizeRecord(raw), due = Math.max(0, (r.totalAmount || 0) - (r.advanceAmount || 0));
+        const isOverdue = r.status !== "delivered" && r.deliveryDate && r.deliveryDate < today;
+        const isToday = r.status !== "delivered" && r.deliveryDate === today;
+        const meta = GARMENT_META[r.garmentType] || GARMENT_META.shalwar_qameez;
+        const badge = r.status === "delivered" ? `<span class="badge badge-ok">ڈیلیورڈ</span>` : isOverdue ? `<span class="badge badge-danger">تاخیر شدہ</span>` : isToday ? `<span class="badge badge-warn">آج ڈیلیوری</span>` : `<span class="badge">${r.status === "ready" ? "تیار" : "زیرِ تکمیل"}</span>`;
+        return `<div class="customer-item ${isOverdue ? "overdue" : isToday ? "due-today" : ""}">
+          <div class="item-top">
+            <div><strong>${escapeHtml(r.name)}</strong> <span class="ltr-num" style="color:var(--muted)">(${escapeHtml(r.phone)})</span> <span class="badge badge-type">${meta.title}</span></div>
+            <div>${badge} <span class="badge ltr-num">📅 ${r.deliveryDate || "-"}</span></div>
+          </div>
+          <div class="meas-grid">${getMeasTiles(r).map(([k, v]) => `<div class="meas-tile"><span class="k">${escapeHtml(k)}</span><span class="v">${escapeHtml(v)}</span></div>`).join("")}</div>
+          ${r.notes ? `<div style="font-size:.86rem;color:var(--muted);">نوٹس: ${escapeHtml(r.notes)}</div>` : ""}
+          <div class="finance-row">
+            <span>بل: <strong class="ltr-num">${(r.totalAmount || 0).toLocaleString()}</strong></span>
+            <span>ایڈوانس: <strong class="paid-text ltr-num">${(r.advanceAmount || 0).toLocaleString()}</strong></span>
+            <span>بقایا: <strong class="due-text ltr-num">${due.toLocaleString()}</strong></span>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn-wa btn-sm" onclick="openSlip('${r.id}')">📲 واٹس ایپ پوسٹر / 80mm</button>
+            <button type="button" class="btn-outline btn-sm" onclick="openFormModal('${r.id}')">✏️ ترمیم</button>
+            <button type="button" class="btn-danger btn-sm" onclick="if(confirm('حذف کریں؟')){records=records.filter(x=>x.id!=='${r.id}');saveToStorage();renderAll();}">🗑️ حذف</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAll() { renderStats(); renderList(); }
+
+    const closeMenu = () => document.getElementById("dotsMenu").classList.remove("open");
+    document.getElementById("dotsBtn").addEventListener("click", (e) => { e.stopPropagation(); document.getElementById("dotsMenu").classList.toggle("open"); });
+    document.addEventListener("click", (e) => { if (!e.target.closest("#dotsMenu") && !e.target.closest("#dotsBtn")) closeMenu(); });
+    document.getElementById("menuNewBtn").addEventListener("click", () => { closeMenu(); openFormModal(""); });
+    document.getElementById("menuSearchBtn").addEventListener("click", () => { closeMenu(); document.getElementById("modalSearchInput").value = ""; renderSearchResults(); document.getElementById("searchModal").classList.add("open"); });
+    document.getElementById("menuCloudCfgBtn").addEventListener("click", () => { closeMenu(); const cfg = getCloudCfg(); document.getElementById("cloudUrl").value = cfg.url || ""; document.getElementById("cloudKey").value = cfg.key || ""; document.getElementById("autoDownloadPoster").checked = !!cfg.autoDownloadPoster; document.getElementById("cloudModal").classList.add("open"); });
+    document.getElementById("saveCloudBtn").addEventListener("click", () => { if (!currentUser) return; localStorage.setItem(cloudKeyForUser(currentUser.id), JSON.stringify({ url: document.getElementById("cloudUrl").value.trim(), key: document.getElementById("cloudKey").value.trim(), autoDownloadPoster: document.getElementById("autoDownloadPoster").checked })); document.getElementById("cloudModal").classList.remove("open"); syncCloud("push"); });
+    document.getElementById("closeCloudBtn").addEventListener("click", () => document.getElementById("cloudModal").classList.remove("open"));
+    document.getElementById("menuPwdBtn").addEventListener("click", () => { closeMenu(); document.getElementById("oldPwd").value = ""; document.getElementById("newPwd").value = ""; document.getElementById("pwdModal").classList.add("open"); });
+    document.getElementById("menuLogoutBtn").addEventListener("click", () => { closeMenu(); logoutUser(); });
+
+    document.getElementById("forgotBtn").addEventListener("click", async () => {
+      const msg = document.getElementById("authMsg");
+      const show = (t) => { msg.className = "auth-msg err"; msg.textContent = t; };
+      const id = normalizeIdentifier(document.getElementById("authIdentifier").value);
+      if (!id.includes("@") || !isValidIdentifier(id)) return show("اوپر اپنا Gmail لکھیں۔ موبائل نمبر والے اکاؤنٹ کا پاسورڈ ای میل سے ری سیٹ نہیں ہوتا۔");
+      try { await fbAuth.sendPasswordResetEmail(id); show("اگر اس Gmail کا اکاؤنٹ ہے تو ری سیٹ لنک بھیج دیا گیا ہے۔ Spam فولڈر بھی دیکھیں۔"); }
+      catch (err) { show("لنک نہیں بھیجا جا سکا: " + err.code); }
+    });
+
+    document.getElementById("menuShopBtn").addEventListener("click", () => {
+      closeMenu(); newLogo = profile.logo || "";
+      document.getElementById("shopName").value = profile.shopName || currentUser.shop;
+      document.getElementById("shopOwner").value = profile.owner || "";
+      document.getElementById("shopPhone").value = profile.phone || "";
+      document.getElementById("shopAddress").value = profile.address || "";
+      document.getElementById("shopLogo").value = "";
+      const pv = document.getElementById("logoPreview"); pv.src = newLogo; pv.style.display = newLogo ? "block" : "none";
+      document.getElementById("shopModal").classList.add("open");
+    });
+    document.getElementById("shopLogo").addEventListener("change", (ev) => {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 300 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        newLogo = c.toDataURL("image/png");
+        const pv = document.getElementById("logoPreview"); pv.src = newLogo; pv.style.display = "block";
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => alert("یہ تصویر نہیں کھل سکی۔");
+      img.src = url;
+    });
+    document.getElementById("saveShopBtn").addEventListener("click", () => {
+      const val = (id) => document.getElementById(id).value.trim();
+      const data = { shopName: val("shopName") || "درزی بک", owner: val("shopOwner"), phone: val("shopPhone"), address: val("shopAddress"), logo: newLogo };
+      profileRef().set(data, { merge: true }).catch(syncError);
+      applyProfile(data);
+      document.getElementById("shopModal").classList.remove("open");
+    });
+    document.getElementById("closeShopBtn").addEventListener("click", () => document.getElementById("shopModal").classList.remove("open"));
+
+    // ⬇️ اپنا واٹس ایپ نمبر (92 سے شروع) اور چینل کا لنک یہاں لکھیں
+    const CHANNEL_LINK = "https://whatsapp.com/channel/0029VbEq7aZKmCPGdFh0Hs40";
+    let msgImage = "", msgType = "feedback";
+    function openMsg(type) {
+      closeMenu(); msgType = type; msgImage = "";
+      const photo = type === "photo";
+      document.getElementById("msgTitle").textContent = photo ? "📷 اپنے ہنر کی تصویر بھیجیں" : "📞 رابطہ / مشورہ";
+      document.getElementById("msgNote").textContent = photo ? "تصویر بھیجنے سے آپ اسے ہمارے واٹس ایپ چینل پر لگانے کی اجازت دیتے ہیں۔" : "مسئلہ یا مشورہ لکھیں۔ اسکرین شاٹ بھی لگا سکتے ہیں۔";
+      document.getElementById("msgText").value = ""; document.getElementById("msgFile").value = "";
+      document.getElementById("msgPreview").style.display = "none";
+      document.getElementById("msgModal").classList.add("open");
+    }
+    document.getElementById("menuContactBtn").addEventListener("click", () => openMsg("feedback"));
+    document.getElementById("menuPhotoBtn").addEventListener("click", () => openMsg("photo"));
+    document.getElementById("closeMsgBtn").addEventListener("click", () => document.getElementById("msgModal").classList.remove("open"));
+    document.getElementById("msgFile").addEventListener("change", (ev) => {
+      msgImage = ""; document.getElementById("msgPreview").style.display = "none";
+      const f = ev.target.files?.[0]; if (!f) return;
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        let size = 1280, out = "";
+        do {
+          const k = Math.min(1, size / Math.max(img.width, img.height));
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          out = c.toDataURL("image/jpeg", 0.8); size -= 200;
+        } while (out.length > 900000 && size > 200);
+        msgImage = out;
+        const pv = document.getElementById("msgPreview"); pv.src = out; pv.style.display = "block";
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => alert("یہ تصویر نہیں کھل سکی۔");
+      img.src = url;
+    });
+    document.getElementById("sendMsgBtn").addEventListener("click", async () => {
+      const text = document.getElementById("msgText").value.trim();
+      if (msgType === "photo" && !msgImage) return alert("پہلے تصویر چنیں۔");
+      if (!text && !msgImage) return alert("پیغام لکھیں یا تصویر لگائیں۔");
+      if (!navigator.onLine) return alert("انٹرنیٹ آن کریں۔");
+      const btn = document.getElementById("sendMsgBtn"); btn.disabled = true; btn.textContent = "بھیجا جا رہا ہے...";
+      try {
+        await fs.collection("messages").add({ uid: currentUser.id, type: msgType, text, image: msgImage, shop: currentUser.shop, account: currentUser.display, phone: profile.phone || "", time: Date.now() });
+        document.getElementById("msgModal").classList.remove("open");
+        alert("پیغام ایڈمن کو پہنچ گیا۔");
+      } catch (err) { alert("نہیں بھیجا جا سکا: " + err.code); }
+      btn.disabled = false; btn.textContent = "بھیجیں";
+    });
+
+    async function loadMessages() {
+      const list = document.getElementById("msgList");
+      list.textContent = "لوڈ ہو رہا ہے...";
+      try {
+        const snap = await fs.collection("messages").orderBy("time", "desc").limit(30).get();
+        list.textContent = snap.docs.length ? "" : "ابھی کوئی پیغام نہیں۔";
+        snap.docs.forEach(doc => {
+          const m = doc.data(), box = document.createElement("div"); box.className = "customer-item";
+          const add = (tag, t) => { const el = document.createElement(tag); el.textContent = t || ""; box.appendChild(el); return el; };
+          add("div", (m.type === "photo" ? "📷 ہنر کی تصویر — " : "📞 پیغام — ") + (m.shop || "-"));
+          add("div", (m.account || "-") + (m.phone ? " | " + m.phone : ""));
+          add("div", new Date(m.time).toLocaleString());
+          if (m.text) add("div", m.text).style.whiteSpace = "pre-wrap";
+          const actions = document.createElement("div"); actions.className = "item-actions";
+          if (String(m.image || "").startsWith("data:image/jpeg;base64,")) {
+            const img = new Image(); img.src = m.image; img.style.maxWidth = "100%"; box.appendChild(img);
+            const save = document.createElement("a"); save.href = m.image; save.download = `darzi-${m.time}.jpg`; save.textContent = "⬇️ تصویر سیو کریں"; actions.appendChild(save);
+          }
+          let n = String(m.phone || (String(m.account || "").includes("@") ? "" : m.account || "")).replace(/\D/g, "");
+          if (n.startsWith("03") && n.length === 11) n = "92" + n.slice(1);
+          if (n) { const a = document.createElement("a"); a.href = `https://wa.me/${n}`; a.target = "_blank"; a.textContent = "📲 جواب دیں"; actions.appendChild(a); }
+          const del = document.createElement("button"); del.type = "button"; del.className = "btn-danger btn-sm"; del.textContent = "🗑️ حذف";
+          del.onclick = () => { if (confirm("حذف کریں؟")) doc.ref.delete().then(() => box.remove()).catch(err => alert(err.code)); };
+          actions.appendChild(del); box.appendChild(actions); list.appendChild(box);
+        });
+      } catch (err) { list.textContent = "پیغامات نہیں کھلے: " + (err.code || err.message); }
+    }
+
+    document.getElementById("menuChannelBtn").addEventListener("click", () => {
+      closeMenu();
+      if (!CHANNEL_LINK) return alert("چینل کا لنک ابھی سیٹ نہیں ہوا۔");
+      window.open(CHANNEL_LINK, "_blank");
+    });
+
+    document.getElementById("menuAdminBtn").addEventListener("click", openAdmin);
+    document.getElementById("closeAdminBtn").addEventListener("click", () => document.getElementById("adminModal").classList.remove("open"));
+    document.getElementById("saveNoticeBtn").addEventListener("click", () => {
+      fs.collection("settings").doc("notice").set({ text: document.getElementById("noticeText").value.trim() })
+        .then(() => alert("اعلان شائع ہو گیا۔")).catch(err => alert("شائع نہیں ہوا: " + err.code));
+    });
+
+    document.getElementById("tabLogin").addEventListener("click", () => switchAuthTab("login"));
+    document.getElementById("tabRegister").addEventListener("click", () => switchAuthTab("register"));
+    document.getElementById("authForm").addEventListener("submit", handleAuth);
+    document.getElementById("filterType").addEventListener("change", renderList);
+    document.getElementById("filterStatus").addEventListener("change", renderList);
+    document.getElementById("garmentType").addEventListener("change", () => { applyGarmentDefaults(); saveDraftAuto(); });
+    document.getElementById("totalAmount").addEventListener("input", () => { updateCalc(); saveDraftAuto(); });
+    document.getElementById("advanceAmount").addEventListener("input", () => { updateCalc(); saveDraftAuto(); });
+    document.querySelectorAll("#tailorForm input, #tailorForm select, #tailorForm textarea").forEach(el => el.addEventListener("input", saveDraftAuto));
+    document.getElementById("tailorForm").addEventListener("submit", saveRecord);
+    document.getElementById("closeFormBtn").addEventListener("click", () => document.getElementById("formModal").classList.remove("open"));
+    document.getElementById("modalSearchInput").addEventListener("input", renderSearchResults);
+    document.getElementById("closeSearchBtn").addEventListener("click", () => document.getElementById("searchModal").classList.remove("open"));
+    document.getElementById("modePosterBtn").addEventListener("click", () => setSlipMode("poster"));
+    document.getElementById("modeThermalBtn").addEventListener("click", () => setSlipMode("thermal"));
+    document.getElementById("modeNormalBtn").addEventListener("click", () => setSlipMode("normal"));
+    document.getElementById("downloadPosterBtn").addEventListener("click", () => { if (!posterDataUrl) return; const a = document.createElement("a"); a.href = posterDataUrl; a.download = `darzi-poster-${currentSlipRecord?.name || "bill"}.png`; a.click(); });
+    document.getElementById("printSlipBtn").addEventListener("click", () => { if (slipMode === "poster") setSlipMode("thermal"); const m = document.getElementById("slipModal"); m.classList.add("printing"); window.print(); m.classList.remove("printing"); });
+    document.getElementById("closeSlipBtn").addEventListener("click", () => { document.getElementById("slipModal").classList.remove("open"); currentSlipRecord = null; });
+    document.getElementById("closePwdBtn").addEventListener("click", () => document.getElementById("pwdModal").classList.remove("open"));
+    document.getElementById("savePwdBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const np = document.getElementById("newPwd").value;
+      if (np.length < 6) { alert("کم از کم 6 حروف۔"); return; }
+      try {
+        const u = fbAuth.currentUser;
+        await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, document.getElementById("oldPwd").value));
+        await u.updatePassword(np);
+        alert("پاسورڈ تبدیل ہو گیا!"); document.getElementById("pwdModal").classList.remove("open");
+      } catch { alert("پاسورڈ تبدیل نہیں ہوا۔ موجودہ پاسورڈ اور انٹرنیٹ چیک کریں۔"); }
+    });
+    document.querySelectorAll(".meas-input").forEach(inp => inp.addEventListener("focus", () => { lastFocusedMeas = inp; }));
+    document.querySelectorAll(".frac-btn").forEach(btn => btn.addEventListener("click", () => { if (lastFocusedMeas) { lastFocusedMeas.value = (lastFocusedMeas.value || "").trim() + btn.dataset.frac; lastFocusedMeas.focus(); saveDraftAuto(); } }));
+
+    (async function init() {
+      db = await openPosterDB();
+      fbAuth.onAuthStateChanged(user => { if (user) enterApp(user); else leaveApp(); });
+    })();
+  </script>
+</body>
+</html>
